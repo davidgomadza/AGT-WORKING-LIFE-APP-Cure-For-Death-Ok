@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AGT — Life Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+--gold: #f0c040;
+--gold2: #ffd700;
+--teal: #00e5cc;
+--crimson: #ff3366;
+--bg: #040810;
+--card: #080f1e;
+--card2: #0d1829;
+--border: rgba(240,192,64,0.18);
+--text: #e8f0ff;
+--muted: #7a8ab0;
+--accent: #00e5cc;
+--green: #00ff88;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+background: var(--bg);
+color: var(--text);
+font-family: 'Rajdhani', sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* STARFIELD */
+#stars {
+position: fixed; top:0; left:0; width:100%; height:100%;
+pointer-events:none; z-index:0;
+background: radial-gradient(ellipse at 20% 30%, rgba(0,229,204,0.04) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 70%, rgba(240,192,64,0.05) 0%, transparent 60%),
+#040810;
+}
+#stars::before, #stars::after {
+content:''; position:absolute; width:1px; height:1px;
+border-radius:50%;
+box-shadow:
+2px 10px 0 rgba(255,255,255,0.6), 45px 90px 0 rgba(255,255,255,0.4),
+120px 30px 0 rgba(255,255,255,0.5), 200px 150px 0 rgba(255,255,255,0.3),
+300px 80px 0 rgba(255,255,255,0.6), 400px 200px 0 rgba(255,255,255,0.4),
+500px 50px 0 rgba(255,255,255,0.5), 600px 170px 0 rgba(255,255,255,0.3),
+700px 90px 0 rgba(255,255,255,0.6), 800px 220px 0 rgba(255,255,255,0.4),
+900px 40px 0 rgba(255,255,255,0.5), 1000px 130px 0 rgba(255,255,255,0.3),
+1100px 180px 0 rgba(255,255,255,0.6), 1200px 60px 0 rgba(255,255,255,0.4),
+150px 280px 0 rgba(255,255,255,0.5), 350px 310px 0 rgba(255,255,255,0.3),
+550px 260px 0 rgba(255,255,255,0.6), 750px 290px 0 rgba(255,255,255,0.4),
+950px 270px 0 rgba(255,255,255,0.5), 1150px 250px 0 rgba(255,255,255,0.3);
+}
+
+/* LAYOUT */
+#app { position: relative; z-index:1; }
+
+/* NAV */
+nav {
+display: flex; align-items: center; justify-content: space-between;
+padding: 16px 32px;
+background: rgba(4,8,16,0.85);
+backdrop-filter: blur(20px);
+border-bottom: 1px solid var(--border);
+position: sticky; top: 0; z-index: 100;
+}
+.nav-logo {
+font-family: 'Orbitron', monospace;
+font-size: 1.6rem;
+font-weight: 900;
+background: linear-gradient(135deg, var(--gold), var(--teal));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+cursor: pointer;
+letter-spacing: 4px;
+}
+.nav-links { display: flex; gap: 8px; }
+.nav-btn {
+padding: 8px 16px;
+border: 1px solid var(--border);
+background: transparent;
+color: var(--muted);
+border-radius: 6px;
+cursor: pointer;
+font-family: 'Rajdhani', sans-serif;
+font-size: 0.9rem;
+font-weight: 600;
+letter-spacing: 1px;
+transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active {
+border-color: var(--gold);
+color: var(--gold);
+background: rgba(240,192,64,0.08);
+}
+.nav-appname {
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.85rem;
+color: var(--teal);
+background: rgba(0,229,204,0.08);
+padding: 4px 12px;
+border-radius: 20px;
+border: 1px solid rgba(0,229,204,0.2);
+}
+
+/* HERO */
+.hero {
+text-align: center;
+padding: 60px 20px 40px;
+position: relative;
+}
+.hero-subtitle {
+font-family: 'Share Tech Mono', monospace;
+color: var(--teal);
+font-size: 0.8rem;
+letter-spacing: 6px;
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+.hero-title {
+font-family: 'Orbitron', monospace;
+font-size: clamp(2rem, 6vw, 4.5rem);
+font-weight: 900;
+line-height: 1.1;
+background: linear-gradient(135deg, #ffffff 0%, var(--gold) 40%, var(--teal) 80%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+margin-bottom: 12px;
+}
+.hero-desc {
+color: var(--muted);
+font-size: 1.1rem;
+max-width: 600px;
+margin: 0 auto 32px;
+line-height: 1.6;
+}
+
+/* REGION SELECTOR */
+.region-selector {
+display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 40px;
+padding: 0 20px;
+}
+.region-btn {
+padding: 6px 14px;
+border: 1px solid var(--border);
+background: var(--card);
+color: var(--muted);
+border-radius: 20px;
+cursor: pointer;
+font-size: 0.8rem;
+font-family: 'Rajdhani', sans-serif;
+font-weight: 600;
+transition: all 0.2s;
+}
+.region-btn:hover { border-color: var(--teal); color: var(--teal); }
+.region-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(240,192,64,0.1); }
+
+/* GRID */
+.main-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 20px;
+max-width: 1200px;
+margin: 0 auto;
+padding: 0 20px 40px;
+}
+@media(max-width:768px) { .main-grid { grid-template-columns: 1fr; } }
+.full-width { grid-column: 1 / -1; }
+
+/* CARDS */
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 24px;
+position: relative;
+overflow: hidden;
+transition: border-color 0.3s;
+}
+.card:hover { border-color: rgba(240,192,64,0.35); }
+.card::before {
+content: '';
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(--gold), transparent);
+opacity: 0.5;
+}
+.card-title {
+font-family: 'Orbitron', monospace;
+font-size: 0.75rem;
+letter-spacing: 3px;
+color: var(--gold);
+text-transform: uppercase;
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.card-icon { font-size: 1.1rem; }
+
+/* LIFE COUNTER */
+.life-display {
+text-align: center;
+padding: 20px 0;
+}
+.life-years {
+font-family: 'Orbitron', monospace;
+font-size: clamp(2rem, 5vw, 3.5rem);
+font-weight: 900;
+color: var(--gold);
+line-height: 1;
+text-shadow: 0 0 30px rgba(240,192,64,0.4);
+letter-spacing: 2px;
+}
+.life-label {
+color: var(--muted);
+font-size: 0.85rem;
+letter-spacing: 2px;
+margin-top: 6px;
+font-family: 'Share Tech Mono', monospace;
+}
+.life-progress {
+width: 100%;
+height: 6px;
+background: rgba(255,255,255,0.06);
+border-radius: 3px;
+margin: 20px 0 8px;
+overflow: hidden;
+}
+.life-bar {
+height: 100%;
+background: linear-gradient(90deg, var(--teal), var(--gold));
+border-radius: 3px;
+width: 0%;
+transition: width 2s ease;
+box-shadow: 0 0 10px var(--teal);
+}
+.life-stats {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 12px;
+margin-top: 20px;
+}
+.life-stat {
+background: var(--card2);
+border-radius: 10px;
+padding: 12px;
+text-align: center;
+border: 1px solid rgba(255,255,255,0.05);
+}
+.life-stat-val {
+font-family: 'Share Tech Mono', monospace;
+font-size: 1rem;
+color: var(--teal);
+font-weight: 700;
+}
+.life-stat-lbl {
+font-size: 0.7rem;
+color: var(--muted);
+margin-top: 3px;
+letter-spacing: 1px;
+}
+
+/* ASSET CARDS */
+.asset-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 14px 0;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.asset-row:last-child { border-bottom: none; }
+.asset-name {
+font-weight: 700;
+font-size: 1.05rem;
+}
+.asset-symbol {
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.75rem;
+color: var(--muted);
+margin-top: 2px;
+}
+.asset-daily {
+text-align: right;
+}
+.asset-val {
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.95rem;
+color: var(--green);
+}
+.asset-usd {
+font-size: 0.75rem;
+color: var(--muted);
+margin-top: 2px;
+}
+
+/* COUNTDOWN */
+.countdown-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 12px;
+margin-top: 8px;
+}
+.countdown-unit {
+background: var(--card2);
+border-radius: 10px;
+padding: 14px 8px;
+text-align: center;
+border: 1px solid rgba(0,229,204,0.1);
+}
+.countdown-num {
+font-family: 'Orbitron', monospace;
+font-size: 1.4rem;
+font-weight: 700;
+color: var(--teal);
+text-shadow: 0 0 15px rgba(0,229,204,0.4);
+}
+.countdown-lbl {
+font-size: 0.65rem;
+color: var(--muted);
+letter-spacing: 2px;
+margin-top: 4px;
+text-transform: uppercase;
+}
+
+/* WALLET */
+.wallet-address {
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.8rem;
+color: var(--teal);
+background: rgba(0,229,204,0.06);
+padding: 10px 14px;
+border-radius: 8px;
+border: 1px solid rgba(0,229,204,0.15);
+word-break: break-all;
+margin: 10px 0;
+cursor: pointer;
+transition: background 0.2s;
+}
+.wallet-address:hover { background: rgba(0,229,204,0.12); }
+.balance-row {
+display: flex; justify-content: space-between; align-items: center;
+padding: 10px 0;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.balance-row:last-child { border-bottom: none; }
+.bal-token { font-weight: 700; font-size: 0.95rem; }
+.bal-amount {
+font-family: 'Share Tech Mono', monospace;
+color: var(--gold);
+font-size: 0.9rem;
+}
+.badge {
+display: inline-block;
+padding: 2px 8px;
+border-radius: 10px;
+font-size: 0.65rem;
+letter-spacing: 1px;
+font-weight: 700;
+}
+.badge-gold { background: rgba(240,192,64,0.15); color: var(--gold); border: 1px solid rgba(240,192,64,0.3); }
+.badge-teal { background: rgba(0,229,204,0.1); color: var(--teal); border: 1px solid rgba(0,229,204,0.25); }
+.badge-red { background: rgba(255,51,102,0.1); color: var(--crimson); border: 1px solid rgba(255,51,102,0.25); }
+
+/* TAX REFUND */
+.tax-input-row {
+display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;
+}
+.tax-input {
+flex: 1;
+min-width: 120px;
+background: var(--card2);
+border: 1px solid var(--border);
+color: var(--text);
+padding: 10px 14px;
+border-radius: 8px;
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.9rem;
+outline: none;
+transition: border-color 0.2s;
+}
+.tax-input:focus { border-color: var(--gold); }
+.tax-select {
+background: var(--card2);
+border: 1px solid var(--border);
+color: var(--text);
+padding: 10px 14px;
+border-radius: 8px;
+font-family: 'Rajdhani', sans-serif;
+font-weight: 600;
+cursor: pointer;
+outline: none;
+}
+.btn {
+padding: 10px 20px;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+font-family: 'Orbitron', monospace;
+font-size: 0.7rem;
+font-weight: 700;
+letter-spacing: 2px;
+transition: all 0.2s;
+}
+.btn-gold {
+background: linear-gradient(135deg, var(--gold), #e6a800);
+color: #040810;
+}
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(240,192,64,0.35); }
+.btn-teal {
+background: linear-gradient(135deg, var(--teal), #009980);
+color: #040810;
+}
+.btn-teal:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,229,204,0.35); }
+.btn-outline {
+background: transparent;
+border: 1px solid var(--border);
+color: var(--muted);
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+/* SAVINGS TABLE */
+.savings-row {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+padding: 10px 0;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+font-size: 0.9rem;
+}
+.savings-row.header {
+color: var(--muted);
+font-size: 0.75rem;
+letter-spacing: 1px;
+font-family: 'Share Tech Mono', monospace;
+}
+.savings-row:last-child { border-bottom: none; }
+
+/* SPIN WHEEL */
+.spin-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 16px;
+padding: 10px 0;
+}
+.spin-wheel {
+width: 180px;
+height: 180px;
+border-radius: 50%;
+border: 3px solid var(--gold);
+background: conic-gradient(
+var(--card2) 0deg 45deg,
+rgba(0,229,204,0.2) 45deg 90deg,
+var(--card2) 90deg 135deg,
+rgba(240,192,64,0.2) 135deg 180deg,
+var(--card2) 180deg 225deg,
+rgba(255,51,102,0.2) 225deg 270deg,
+var(--card2) 270deg 315deg,
+rgba(0,255,136,0.2) 315deg 360deg
+);
+position: relative;
+cursor: pointer;
+transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+box-shadow: 0 0 30px rgba(240,192,64,0.2);
+display: flex; align-items: center; justify-content: center;
+}
+.spin-wheel:hover { box-shadow: 0 0 40px rgba(240,192,64,0.4); }
+.spin-center {
+font-family: 'Orbitron', monospace;
+font-size: 0.6rem;
+font-weight: 700;
+color: var(--gold);
+letter-spacing: 1px;
+text-align: center;
+line-height: 1.4;
+}
+.spin-result {
+font-family: 'Orbitron', monospace;
+font-size: 1rem;
+color: var(--teal);
+min-height: 24px;
+text-align: center;
+}
+
+/* WEBSITES */
+.site-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+gap: 10px;
+margin-top: 8px;
+}
+.site-link {
+background: var(--card2);
+border: 1px solid rgba(255,255,255,0.05);
+border-radius: 8px;
+padding: 10px 12px;
+text-decoration: none;
+color: var(--muted);
+font-size: 0.8rem;
+transition: all 0.2s;
+display: block;
+word-break: break-word;
+}
+.site-link:hover {
+border-color: var(--teal);
+color: var(--teal);
+background: rgba(0,229,204,0.06);
+transform: translateY(-1px);
+}
+.site-link.checked {
+border-color: var(--green);
+color: var(--green);
+background: rgba(0,255,136,0.05);
+}
+.site-link.checked::before { content: '✓ '; }
+
+/* BENEFITS */
+.benefit-row {
+display: flex;
+gap: 14px;
+padding: 12px 0;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+align-items: flex-start;
+}
+.benefit-row:last-child { border-bottom: none; }
+.benefit-num {
+font-family: 'Orbitron', monospace;
+font-size: 0.9rem;
+color: var(--gold);
+font-weight: 700;
+min-width: 28px;
+}
+.benefit-text {
+font-size: 0.9rem;
+color: var(--text);
+line-height: 1.5;
+}
+.benefit-text strong { color: var(--teal); }
+
+/* AIRDROP */
+.airdrop-card {
+background: linear-gradient(135deg, rgba(240,192,64,0.08), rgba(0,229,204,0.06));
+border: 1px solid rgba(240,192,64,0.25);
+border-radius: 12px;
+padding: 18px;
+text-align: center;
+margin-top: 8px;
+}
+.airdrop-timer {
+font-family: 'Orbitron', monospace;
+font-size: 1.8rem;
+font-weight: 700;
+color: var(--gold);
+margin: 10px 0;
+}
+.airdrop-label {
+font-size: 0.8rem;
+color: var(--muted);
+letter-spacing: 2px;
+}
+
+/* PRICING */
+.price-cards {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 14px;
+margin-top: 12px;
+}
+@media(max-width: 600px) { .price-cards { grid-template-columns: 1fr; } }
+.price-card {
+background: var(--card2);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 18px;
+text-align: center;
+transition: all 0.3s;
+}
+.price-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.price-card.featured {
+border-color: var(--gold);
+background: linear-gradient(135deg, rgba(240,192,64,0.08), var(--card2));
+}
+.price-tier { font-size: 0.75rem; color: var(--muted); letter-spacing: 2px; margin-bottom: 6px; }
+.price-agt { font-family: 'Orbitron', monospace; font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+.price-real { font-size: 0.9rem; color: var(--teal); margin-top: 4px; font-family: 'Share Tech Mono', monospace; }
+.price-value { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+/* SUBSCRIPTION */
+.sub-options {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-top: 12px;
+}
+.sub-opt {
+background: var(--card2);
+border: 2px solid var(--border);
+border-radius: 12px;
+padding: 18px;
+cursor: pointer;
+transition: all 0.2s;
+text-align: center;
+}
+.sub-opt:hover, .sub-opt.selected {
+border-color: var(--gold);
+background: rgba(240,192,64,0.07);
+}
+.sub-price { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+.sub-period { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+.sub-note { color: var(--teal); font-size: 0.8rem; margin-top: 6px; }
+
+/* NOTIFICATIONS / TOASTS */
+#toast {
+position: fixed;
+bottom: 30px; right: 30px;
+background: var(--card);
+border: 1px solid var(--gold);
+color: var(--text);
+padding: 12px 20px;
+border-radius: 10px;
+font-family: 'Rajdhani', sans-serif;
+font-size: 0.95rem;
+z-index: 9999;
+transform: translateX(200px);
+opacity: 0;
+transition: all 0.3s;
+max-width: 300px;
+}
+#toast.show { transform: translateX(0); opacity: 1; }
+
+/* INIT SCREEN */
+#init-screen {
+position: fixed; inset: 0;
+background: var(--bg);
+z-index: 9998;
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+gap: 24px;
+}
+.init-logo {
+font-family: 'Orbitron', monospace;
+font-size: 4rem;
+font-weight: 900;
+background: linear-gradient(135deg, var(--gold), var(--teal));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+letter-spacing: 8px;
+animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+.init-sub {
+font-family: 'Share Tech Mono', monospace;
+color: var(--teal);
+letter-spacing: 4px;
+font-size: 0.9rem;
+text-align: center;
+}
+.init-form {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 32px;
+width: 90%;
+max-width: 420px;
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+.init-label {
+font-size: 0.8rem;
+color: var(--muted);
+letter-spacing: 2px;
+margin-bottom: 4px;
+}
+.init-input {
+background: var(--card2);
+border: 1px solid var(--border);
+color: var(--text);
+padding: 12px 16px;
+border-radius: 8px;
+font-family: 'Rajdhani', sans-serif;
+font-size: 1rem;
+outline: none;
+width: 100%;
+transition: border-color 0.2s;
+}
+.init-input:focus { border-color: var(--gold); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(240,192,64,0.3); border-radius: 3px; }
+
+/* TICKER */
+.ticker-wrap {
+background: rgba(0,229,204,0.05);
+border-top: 1px solid rgba(0,229,204,0.15);
+border-bottom: 1px solid rgba(0,229,204,0.15);
+padding: 8px 0;
+overflow: hidden;
+white-space: nowrap;
+}
+.ticker {
+display: inline-block;
+animation: ticker 25s linear infinite;
+font-family: 'Share Tech Mono', monospace;
+font-size: 0.8rem;
+color: var(--teal);
+}
+@keyframes ticker { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+
+/* FOOTER */
+footer {
+border-top: 1px solid var(--border);
+padding: 30px;
+text-align: center;
+color: var(--muted);
+font-size: 0.85rem;
+}
+footer a { color: var(--teal); text-decoration: none; }
+
+/* SECTION HEADERS */
+.section-header {
+font-family: 'Orbitron', monospace;
+font-size: 1.1rem;
+font-weight: 700;
+color: var(--text);
+margin-bottom: 6px;
+}
+.divider {
+height: 1px;
+background: linear-gradient(90deg, transparent, var(--border), transparent);
+margin: 32px 0;
+}
+
+/* ANIMATIONS */
+@keyframes fadeInUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.card { animation: fadeInUp 0.5s ease both; }
+.card:nth-child(1){animation-delay:0.05s}
+.card:nth-child(2){animation-delay:0.1s}
+.card:nth-child(3){animation-delay:0.15s}
+.card:nth-child(4){animation-delay:0.2s}
+.card:nth-child(5){animation-delay:0.25s}
+.card:nth-child(6){animation-delay:0.3s}
+
+/* GLOW RING */
+.glow-ring {
+position: absolute;
+width: 300px; height: 300px;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(240,192,64,0.04) 0%, transparent 70%);
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+pointer-events: none;
+}
+
+/* STATUS */
+.status-dot {
+width: 8px; height: 8px;
+border-radius: 50%;
+background: var(--green);
+display: inline-block;
+margin-right: 6px;
+box-shadow: 0 0 8px var(--green);
+animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.info-box {
+background: rgba(0,229,204,0.05);
+border: 1px solid rgba(0,229,204,0.15);
+border-radius: 10px;
+padding: 14px;
+font-size: 0.88rem;
+line-height: 1.6;
+color: var(--text);
+margin-top: 10px;
+}
+.info-box strong { color: var(--gold); }
+
+.progress-ring {
+margin: 20px auto;
+position: relative;
+width: 140px; height: 140px;
+}
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring-text {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+text-align: center;
+}
+
+/* MISC WINNINGS BOX */
+.misc-box {
+background: linear-gradient(135deg, rgba(240,192,64,0.07), rgba(0,229,204,0.05));
+border: 1px solid rgba(240,192,64,0.3);
+border-radius: 14px;
+padding: 18px;
+margin-top: 12px;
+}
+.misc-total-display {
+font-family: 'Orbitron', monospace;
+font-size: 1.6rem;
+font-weight: 700;
+color: var(--gold);
+text-shadow: 0 0 20px rgba(240,192,64,0.4);
+}
+.misc-log {
+max-height: 180px;
+overflow-y: auto;
+margin: 12px 0;
+background: rgba(0,0,0,0.3);
+border-radius: 8px;
+padding: 8px;
+}
+.misc-log-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 5px 6px;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+font-size: 0.82rem;
+}
+.misc-log-item:last-child { border-bottom: none; }
+.misc-log-source {
+font-family: 'Share Tech Mono', monospace;
+color: var(--muted);
+font-size: 0.75rem;
+}
+.misc-log-amount {
+font-family: 'Share Tech Mono', monospace;
+color: var(--teal);
+font-weight: 700;
+}
+.misc-log-time {
+font-size: 0.68rem;
+color: rgba(122,138,176,0.6);
+}
+.misc-transfer-row {
+display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 14px;
+}
+.misc-mode-btn {
+padding: 6px 14px;
+border: 1px solid var(--border);
+background: var(--card2);
+color: var(--muted);
+border-radius: 20px;
+cursor: pointer;
+font-size: 0.78rem;
+font-family: 'Rajdhani', sans-serif;
+font-weight: 600;
+transition: all 0.2s;
+}
+.misc-mode-btn.active {
+border-color: var(--gold);
+color: var(--gold);
+background: rgba(240,192,64,0.1);
+}
+@keyframes popIn {
+0% { transform: scale(0.8); opacity: 0; }
+60% { transform: scale(1.08); }
+100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: popIn 0.35s ease; }
+</style>
+</head>
+<body>
+
+<!-- INIT SCREEN -->
+<div id="init-screen">
+  <div class="init-logo" id="init-app-name">AGT</div>
+  <div class="init-sub">ADVANCED GENETIC SYNTHESIS TECHNOLOGY<br/>LIFE ACCOUNT INITIALIZATION</div>
+  <div class="init-form">
+    <div>
+      <div class="init-label">SELECT YOUR REGION</div>
+      <select class="init-input" id="regionSelect" onchange="updateRegionName()">
+        <option value="AGT">AGT — Global / General</option>
+        <option value="AGI">AGI — Israelite</option>
+        <option value="AGETERE">AGETERE — Muslim / Arab</option>
+        <option value="AGERETIKA">AGERETIKA — African</option>
+        <option value="Agititititititititi">Agititititititititi — God's</option>
+        <option value="aguertije">aguertije — Indian</option>
+        <option value="aoutertee">aoutertee — Chinese</option>
+        <option value="Agitu">Agitu — Russian</option>
+        <option value="Agituru">Agituru — Latvian</option>
+        <option value="Agittu">Agittu — English</option>
+        <option value="Agitu">Agitu — American</option>
+        <option value="Aoutettter">Aoutettter — Japanese</option>
+        <option value="Aggituse">Aggituse — Mongolian</option>
+        <option value="Agiude">Agiude — Swedish</option>
+        <option value="Aoute">Aoute — Spanish</option>
+        <option value="Aute">Aute — Canadian</option>
+        <option value="Autege">Autege — Polish</option>
+        <option value="Autt">Autt — Portuguese</option>
+        <option value="Auerete">Auerete — Finnish</option>
+        <option value="Aeregete">Aeregete — Moldovan</option>
+        <option value="Aeregetu">Aeregetu — Czech</option>
+        <option value="Aergete">Aergete — Austrian</option>
+        <option value="Agutete">Agutete — Lithuanian</option>
+        <option value="Aerouteae">Aerouteae — Zimbabwean</option>
+        <option value="Aerooue">Aerooue — Kenyan</option>
+      </select>
+    </div>
+    <div>
+      <div class="init-label">YOUR NAME</div>
+      <input class="init-input" id="userName" type="text" placeholder="Enter your name"/>
+    </div>
+    <div>
+      <div class="init-label">MOBILE NUMBER (linked to Life Account)</div>
+      <input class="init-input" id="userPhone" type="tel" placeholder="+1 234 567 8900"/>
+    </div>
+    <button class="btn btn-gold" style="padding:14px;font-size:0.75rem;" onclick="initApp()">
+      INITIALIZE LIFE ACCOUNT →
+    </button>
+  </div>
+</div>
+
+<div id="stars"></div>
+
+<div id="app" style="display:none;">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" id="nav-logo">AGT</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="scrollTo('#dashboard')">DASHBOARD</button>
+    <button class="nav-btn" onclick="scrollTo('#wallet')">WALLET</button>
+    <button class="nav-btn" onclick="scrollTo('#misc-section')">WINNINGS</button>
+    <button class="nav-btn" onclick="scrollTo('#tax')">TAX REFUND</button>
+    <button class="nav-btn" onclick="scrollTo('#benefits')">BENEFITS</button>
+  </div>
+  <div class="nav-appname" id="nav-appname">AGT</div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <span class="ticker" id="ticker">
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    AGT DAILY ACCRUAL: 0.000000008 AGT &nbsp;|&nbsp;
+    BTCYT DAILY: 0.000000008 BTCYT &nbsp;|&nbsp;
+    BTC DAILY: 0.000000008 BTC &nbsp;|&nbsp;
+    TARGET LIFE: 1,000,000,000 YEARS &nbsp;|&nbsp;
+    8000 AGT = US$8.4 TRILLION &nbsp;|&nbsp;
+    CURE FOR DEATH — TOMORROW'S WORLD ORDER &nbsp;|&nbsp;
+    EARLY ADOPTER AIRDROP — CLAIM YOURS &nbsp;|&nbsp;
+  </span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-subtitle">TOMORROW'S WORLD ORDER</div>
+  <div class="hero-title" id="hero-appname">AGT LIFE ACCOUNT</div>
+  <div class="hero-desc">
+    Receive <strong>8,000,000,000 AGT</strong> — the cure for death. 
+    Your Daydayday™ (day of death) is extended by <strong>1 billion years</strong>.
+    Earn daily AGT, BTCYT, and BTC. Build eternal wealth.
+  </div>
+  <!-- Region Selector -->
+  <div class="region-selector" id="region-selector">
+    <button class="region-btn active" onclick="selectRegion('AGT', this)">🌍 AGT (Global)</button>
+    <button class="region-btn" onclick="selectRegion('AGI', this)">✡️ AGI (Israelite)</button>
+    <button class="region-btn" onclick="selectRegion('AGETERE', this)">☪️ AGETERE (Muslim)</button>
+    <button class="region-btn" onclick="selectRegion('AGERETIKA', this)">🌍 AGERETIKA (African)</button>
+    <button class="region-btn" onclick="selectRegion('aguertije', this)">🇮🇳 aguertije (Indian)</button>
+    <button class="region-btn" onclick="selectRegion('aoutertee', this)">🇨🇳 aoutertee (Chinese)</button>
+    <button class="region-btn" onclick="selectRegion('Agitu', this)">🇷🇺 Agitu (Russian)</button>
+    <button class="region-btn" onclick="selectRegion('Agittu', this)">🇬🇧 Agittu (English)</button>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid" id="dashboard">
+
+  <!-- LIFE COUNTER -->
+  <div class="card full-width">
+    <div class="card-title"><span class="card-icon">⚡</span> LIFE ACCOUNT — DAYDAYDAY COUNTDOWN</div>
+    <div class="life-display">
+      <div style="margin-bottom:8px; font-size:0.8rem; color:var(--muted); font-family:'Share Tech Mono', monospace; letter-spacing:2px;">
+        YEARS REMAINING ON YOUR LIFE ACCOUNT
+      </div>
+      <div class="life-years" id="life-years">1,000,000,000</div>
+      <div class="life-label">YEARS UNTIL DAYDAYDAY™</div>
+      <div class="life-progress"><div class="life-bar" id="life-bar"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);font-family:'Share Tech Mono',monospace;">
+        <span>TODAY</span>
+        <span id="life-percent">0.0000000%</span>
+        <span>1 BILLION YEARS</span>
+      </div>
+    </div>
+    <div class="life-stats">
+      <div class="life-stat">
+        <div class="life-stat-val">24</div>
+        <div class="life-stat-lbl">HRS EARNED TODAY</div>
+      </div>
+      <div class="life-stat">
+        <div class="life-stat-val" id="days-active">1</div>
+        <div class="life-stat-lbl">DAYS ACTIVE</div>
+      </div>
+      <div class="life-stat">
+        <div class="life-stat-val" id="total-hours">24</div>
+        <div class="life-stat-lbl">TOTAL HRS EARNED</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN TIMER -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⏱</span> REAL-TIME COUNTDOWN</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Time until your next 24-hour accrual</div>
+    <div class="countdown-grid">
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-h">23</div>
+        <div class="countdown-lbl">Hours</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-m">59</div>
+        <div class="countdown-lbl">Mins</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-s">59</div>
+        <div class="countdown-lbl">Secs</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="countdown-num" id="cd-ms">00</div>
+        <div class="countdown-lbl">Milli</div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:14px;">
+      <strong>Daily Mission:</strong> Visit at least one partner website to unlock your daily reward. 
+      Check-in below ↓
+    </div>
+  </div>
+
+  <!-- ASSET DASHBOARD -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">💎</span> DAILY EARNINGS DASHBOARD</div>
+    <div class="asset-row">
+      <div>
+        <div class="asset-name">Advanced Genetic Technology</div>
+        <div class="asset-symbol">AGT</div>
+      </div>
+      <div class="asset-daily">
+        <div class="asset-val">+0.000000008 AGT</div>
+        <div class="asset-usd">≈ $8,400 / day*</div>
+      </div>
+    </div>
+    <div class="asset-row">
+      <div>
+        <div class="asset-name">Bitcoinayt</div>
+        <div class="asset-symbol">BTCYT</div>
+      </div>
+      <div class="asset-daily">
+        <div class="asset-val">+0.000000008 BTCYT</div>
+        <div class="asset-usd" id="btcyt-usd">via Faucet</div>
+      </div>
+    </div>
+    <div class="asset-row">
+      <div>
+        <div class="asset-name">Bitcoin</div>
+        <div class="asset-symbol">BTC</div>
+      </div>
+      <div class="asset-daily">
+        <div class="asset-val">+0.000000008 BTC</div>
+        <div class="asset-usd" id="btc-usd">≈ $0.00 / day</div>
+      </div>
+    </div>
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.06);">
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;letter-spacing:1px;">CUMULATIVE TOTALS</div>
+      <div style="display:flex;justify-content:space-between; align-items:center;">
+        <span style="font-size:0.9rem;">Total AGT earned</span>
+        <span class="badge badge-gold" id="total-agt">0.000000008</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span style="font-size:0.9rem;">Potential over 1B yrs</span>
+        <span class="badge badge-teal">8,000,000,000 AGT</span>
+      </div>
+    </div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-top:10px;">*Based on 8,000 AGT = US$8.4 trillion valuation</div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="card" id="wallet">
+    <div class="card-title"><span class="card-icon">🔐</span> AGT WALLET</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Your J6 Wallet Address</div>
+    <div class="wallet-address" id="wallet-addr" onclick="copyAddress()" title="Click to copy">
+      Generating...
+    </div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-bottom:16px;">Click address to copy</div>
+    <div class="balance-row">
+      <div><div class="bal-token">AGT</div><div style="font-size:0.7rem;color:var(--muted);">Advanced Genetic Technology</div></div>
+      <div class="bal-amount" id="wal-agt">37,867,890,284</div>
+    </div>
+    <div class="balance-row">
+      <div><div class="bal-token">BTCYT</div><div style="font-size:0.7rem;color:var(--muted);">Bitcoinayt</div></div>
+      <div class="bal-amount">37,867,890,284</div>
+    </div>
+    <div class="balance-row">
+      <div><div class="bal-token">BTC</div><div style="font-size:0.7rem;color:var(--muted);">Bitcoin</div></div>
+      <div class="bal-amount">37,867,890,284</div>
+    </div>
+    <div class="balance-row">
+      <div><div class="bal-token">GTPS</div><div style="font-size:0.7rem;color:var(--muted);">Global Transaction Payment Solution</div></div>
+      <div class="bal-amount">37,867,890,284</div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;">
+      <button class="btn btn-gold" style="flex:1;" onclick="claimFaucet()">CLAIM FAUCET</button>
+      <button class="btn btn-teal" style="flex:1;" onclick="viewWallet()">FULL WALLET</button>
+    </div>
+  </div>
+
+  <!-- TAX REFUND -->
+  <div class="card full-width" id="tax">
+    <div class="card-title"><span class="card-icon">🏦</span> AGT TAX REFUND ACCOUNT</div>
+    <div style="font-size:0.95rem;color:var(--text);line-height:1.6;margin-bottom:16px;">
+      We refund <strong>all your taxes</strong> back to you as AGT, BTCYT, or BTC. 
+      This becomes your <strong>Tomorrow's World Order Savings Account</strong> — accessible after 12 months.
+      Use as collateral to borrow from banks over 200–800 years.
+    </div>
+    <div class="tax-input-row">
+      <div style="flex:1;">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;letter-spacing:1px;">TAX AMOUNT (USD)</div>
+        <input class="tax-input" id="tax-amount" type="number" placeholder="e.g. 120" min="0"/>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;letter-spacing:1px;">REFUND AS</div>
+        <select class="tax-select" id="tax-token" style="width:100%;">
+          <option>AGT</option>
+          <option>BTCYT</option>
+          <option>BTC</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-gold" onclick="claimTaxRefund()">CLAIM REFUND</button>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <div style="font-size:0.8rem;color:var(--muted);letter-spacing:1px;margin-bottom:10px;">SAVINGS ACCOUNT BALANCE</div>
+      <div class="savings-row header">
+        <div>TOKEN</div><div>BALANCE</div><div>STATUS</div>
+      </div>
+      <div class="savings-row">
+        <div style="font-weight:700;">AGT</div>
+        <div class="bal-amount" id="sav-agt">0.00</div>
+        <div><span class="badge badge-gold">ACCUMULATING</span></div>
+      </div>
+      <div class="savings-row">
+        <div style="font-weight:700;">BTCYT</div>
+        <div class="bal-amount" id="sav-btcyt">0.00</div>
+        <div><span class="badge badge-teal">ACCUMULATING</span></div>
+      </div>
+      <div class="savings-row">
+        <div style="font-weight:700;">BTC</div>
+        <div class="bal-amount" id="sav-btc">0.00</div>
+        <div><span class="badge badge-teal">ACCUMULATING</span></div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:14px;">
+      <strong>Qualifying Period:</strong> 1–3 years of monthly contributions (US$8.50/mo × 24 months or US$17/mo × 12 months). 
+      After qualifying, use balance as collateral or pay for your AGT life extension.
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTION -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">☕</span> SUBSCRIPTION — FEES</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">A cup of coffee per month — 800 years extra life guaranteed</div>
+    <div class="sub-options">
+      <div class="sub-opt selected" onclick="selectSub(this,'plan-a')">
+        <div class="sub-price">$8.50</div>
+        <div class="sub-period">per month × 24 months</div>
+        <div class="sub-note">Total: $204 → Refunded as AGT</div>
+      </div>
+      <div class="sub-opt" onclick="selectSub(this,'plan-b')">
+        <div class="sub-price">$17.00</div>
+        <div class="sub-period">per month × 12 months</div>
+        <div class="sub-note">Total: $204 → Refunded as AGT</div>
+      </div>
+    </div>
+    <div style="margin-top:16px; background:var(--card2); padding:14px; border-radius:10px;">
+      <div style="font-size:0.75rem;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">SELECTED PLAN</div>
+      <div id="selected-plan-display" style="font-family:'Share Tech Mono',monospace;color:var(--gold);">
+        US$8.50 / month × 24 months
+      </div>
+      <div style="font-size:0.8rem;color:var(--teal);margin-top:4px;">All fees refunded as AGT, BTCYT, or BITCOIN</div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;margin-top:14px;" onclick="subscribe()">ACTIVATE SUBSCRIPTION →</button>
+  </div>
+
+  <!-- AIRDROP -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎁</span> EARLY ADOPTER AIRDROP</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">Bonus AGT, BTCYT & BTC every 3 months for early adopters</div>
+    <div class="airdrop-card">
+      <div class="airdrop-label">NEXT AIRDROP IN</div>
+      <div class="airdrop-timer" id="airdrop-timer">89d 23h 59m</div>
+      <div style="font-size:0.8rem;color:var(--muted);">Q1 Loyalty Bonus — details confirmed after first 3 months</div>
+    </div>
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge badge-gold" style="padding:6px 12px;font-size:0.8rem;">+BONUS AGT</span>
+      <span class="badge badge-teal" style="padding:6px 12px;font-size:0.8rem;">+BONUS BTCYT</span>
+      <span class="badge badge-red" style="padding:6px 12px;font-size:0.8rem;">+BONUS BTC</span>
+    </div>
+    <div class="info-box">
+      <strong>Eligibility:</strong> Active account + 3 months of subscription = automatic airdrop.
+      No claims required — sent directly to your J6 wallet.
+    </div>
+  </div>
+
+  <!-- SPIN TO WIN -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎰</span> SPIN TO WIN</div>
+    <div class="spin-container">
+      <div class="spin-wheel" id="spin-wheel" onclick="spinWheel()">
+        <div class="spin-center">SPIN<br/>TO<br/>WIN</div>
+      </div>
+      <div class="spin-result" id="spin-result">Click the wheel to spin!</div>
+      <button class="btn btn-gold" onclick="spinWheel()" style="width:100%;">SPIN NOW</button>
+    </div>
+  </div>
+
+  <!-- MISCELLANEOUS WINNINGS -->
+  <div class="card full-width" id="misc-section">
+    <div class="card-title"><span class="card-icon">🏆</span> MISCELLANEOUS WINNINGS — ALL EARNINGS INBOX</div>
+    <div style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;">
+      Every prize from Spin to Win, faucet claims, check-ins, airdrops & bonuses lands here first.
+      Transfer instantly to your Tax Paid in AGT savings — or set monthly auto-transfer.
+    </div>
+
+    <!-- TOTALS ROW -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+      <div class="misc-box" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;margin-bottom:6px;">TOTAL MISC AGT</div>
+        <div class="misc-total-display" id="misc-agt-total">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">AGT</div>
+      </div>
+      <div class="misc-box" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;margin-bottom:6px;">TOTAL MISC BTCYT</div>
+        <div class="misc-total-display" id="misc-btcyt-total" style="color:var(--teal);">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">BTCYT</div>
+      </div>
+      <div class="misc-box" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;margin-bottom:6px;">TOTAL MISC BTC</div>
+        <div class="misc-total-display" id="misc-btc-total" style="color:var(--green);">0</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">BTC</div>
+      </div>
+    </div>
+
+    <!-- WINNINGS LOG -->
+    <div style="font-size:0.78rem;color:var(--muted);letter-spacing:1px;margin-bottom:6px;">WINNINGS LOG</div>
+    <div class="misc-log" id="misc-log">
+      <div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px 0;font-family:'Share Tech Mono',monospace;">
+        No winnings yet — spin the wheel, claim faucet or check in!
+      </div>
+    </div>
+
+    <!-- MANUAL ADD -->
+    <div style="font-size:0.78rem;color:var(--muted);letter-spacing:1px;margin:14px 0 6px;">ADD OTHER WINNINGS MANUALLY</div>
+    <div class="tax-input-row">
+      <div style="flex:1;">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">DESCRIPTION</div>
+        <input class="tax-input" id="misc-desc" type="text" placeholder="e.g. Contest prize, gift, bonus..."/>
+      </div>
+      <div style="width:120px;">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">AMOUNT</div>
+        <input class="tax-input" id="misc-amount" type="number" placeholder="0" min="0" step="any"/>
+      </div>
+      <div style="width:110px;">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">TOKEN</div>
+        <select class="tax-select" id="misc-token" style="width:100%;">
+          <option>AGT</option><option>BTCYT</option><option>BTC</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-gold" onclick="addMiscWinning()">+ ADD</button>
+      </div>
+    </div>
+
+    <!-- TRANSFER TO SAVINGS -->
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.07);">
+      <div style="font-size:0.82rem;color:var(--text);font-weight:700;margin-bottom:10px;">
+        📥 ADD AS TAX PAID IN AGT — Transfer to Savings Account
+      </div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">
+        Move your miscellaneous winnings into your Tomorrow's World Order Savings Account as AGT tax credit.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="misc-mode-btn active" id="mode-instant" onclick="setTransferMode('instant')">⚡ INSTANTLY</button>
+        <button class="misc-mode-btn" id="mode-monthly" onclick="setTransferMode('monthly')">📅 MONTHLY AUTO</button>
+      </div>
+      <div id="monthly-info" style="display:none;" class="info-box" style="margin-bottom:12px;">
+        <strong>Monthly Auto-Transfer:</strong> Your accumulated misc winnings will be automatically
+        transferred to your AGT Savings Account on the 1st of each month. 
+        Next transfer: <span id="next-transfer-date" style="color:var(--teal);"></span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <select class="tax-select" id="misc-transfer-token">
+          <option>AGT</option><option>BTCYT</option><option>BTC</option>
+        </select>
+        <button class="btn btn-gold" style="flex:1;min-width:160px;" onclick="transferMiscToSavings()">
+          TRANSFER TO SAVINGS →
+        </button>
+        <button class="btn btn-outline" onclick="clearMiscLog()">CLEAR LOG</button>
+      </div>
+      <div id="transfer-confirm" style="display:none;margin-top:12px;" class="info-box">
+        ✅ <strong id="transfer-confirm-text"></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="card full-width">
+    <div class="card-title"><span class="card-icon">💰</span> AGT PRICING TIERS</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:4px;">
+      Real Price vs Future Value of 8,000 AGT (life extension to 8,000 years)
+    </div>
+    <div class="price-cards">
+      <div class="price-card featured">
+        <div class="price-tier">ORDINARY PEOPLE</div>
+        <div class="price-agt">8,000 AGT</div>
+        <div class="price-real">US$1,000</div>
+        <div class="price-value">Future value: US$8.4 Trillion</div>
+        <button class="btn btn-gold" style="margin-top:12px;width:100%;font-size:0.65rem;" onclick="showToast('Purchase initiated for 8,000 AGT at $1,000')">BUY NOW</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">MILLIONAIRES</div>
+        <div class="price-agt">8,000 AGT</div>
+        <div class="price-real">US$100,000</div>
+        <div class="price-value">Future value: US$8.4 Trillion</div>
+        <button class="btn btn-outline" style="margin-top:12px;width:100%;font-size:0.65rem;" onclick="showToast('Purchase initiated for 8,000 AGT at $100,000')">BUY NOW</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">BILLIONAIRES</div>
+        <div class="price-agt">8,000 AGT</div>
+        <div class="price-real">US$1,000,000</div>
+        <div class="price-value">Future value: US$8.4 Trillion</div>
+        <button class="btn btn-outline" style="margin-top:12px;width:100%;font-size:0.65rem;" onclick="showToast('Purchase initiated for 8,000 AGT at $1,000,000')">BUY NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY MISSION - WEBSITES -->
+  <div class="card full-width">
+    <div class="card-title"><span class="card-icon">🌐</span> DAILY MISSION — WEBSITE CHECK-IN</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+      Visit at least <strong style="color:var(--gold);">1 website per day</strong> to unlock daily rewards. Click to check-in:
+    </div>
+    <div class="site-grid" id="site-grid">
+      <a class="site-link" href="https://curefordeath.world" target="_blank" onclick="checkSite(this)">curefordeath.world</a>
+      <a class="site-link" href="https://cureforcancer.world" target="_blank" onclick="checkSite(this)">cureforcancer.world</a>
+      <a class="site-link" href="https://twofuture.world" target="_blank" onclick="checkSite(this)">twofuture.world</a>
+      <a class="site-link" href="https://createdotdefend.world" target="_blank" onclick="checkSite(this)">createdotdefend.world</a>
+      <a class="site-link" href="https://bitdace.world" target="_blank" onclick="checkSite(this)">bitdace.world</a>
+      <a class="site-link" href="https://evelust.world" target="_blank" onclick="checkSite(this)">evelust.world</a>
+      <a class="site-link" href="https://agt8000.life" target="_blank" onclick="checkSite(this)">agt8000.life</a>
+      <a class="site-link" href="https://aanic.world" target="_blank" onclick="checkSite(this)">aanic.world</a>
+      <a class="site-link" href="https://godoftheuniverse.world" target="_blank" onclick="checkSite(this)">godoftheuniverse.world</a>
+      <a class="site-link" href="https://holyrevelation.world" target="_blank" onclick="checkSite(this)">holyrevelation.world</a>
+      <a class="site-link" href="https://courtofcreation.world" target="_blank" onclick="checkSite(this)">courtofcreation.world</a>
+      <a class="site-link" href="https://bookofcreation.world" target="_blank" onclick="checkSite(this)">bookofcreation.world</a>
+      <a class="site-link" href="https://wearablebrainbooks.world" target="_blank" onclick="checkSite(this)">wearablebrainbooks.world</a>
+      <a class="site-link" href="https://advancedgeneticsynthesistechnology.world" target="_blank" onclick="checkSite(this)">advancedgeneticsynthesistechnology.world</a>
+      <a class="site-link" href="https://humancloning.world" target="_blank" onclick="checkSite(this)">humancloning.world</a>
+    </div>
+    <div style="margin-top:14px;display:flex;align-items:center;gap:10px;">
+      <span class="status-dot"></span>
+      <span id="checkin-status" style="font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:var(--muted);">
+        No check-in today yet — visit a site to earn your daily reward
+      </span>
+    </div>
+  </div>
+
+  <!-- BENEFITS -->
+  <div class="card full-width" id="benefits">
+    <div class="card-title"><span class="card-icon">✨</span> BENEFITS OF YOUR AGT ACCOUNT</div>
+    <div class="benefit-row">
+      <div class="benefit-num">01</div>
+      <div class="benefit-text"><strong>Tax Refund Savings</strong> — All taxes refunded as AGT, BTCYT or BTC. Build a savings account to pay for extra life.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">02</div>
+      <div class="benefit-text"><strong>800 – 8,000 Year Life Extension</strong> — AGT removes death from your body by changing your Daydayday™ by up to 1 billion years.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">03</div>
+      <div class="benefit-text"><strong>Tomorrow's World Order Savings Account</strong> — Access after 12 months of contributions. Withdraw as AGT, BTCYT, BTC, or BITCOINAYT DOLLAR.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">04</div>
+      <div class="benefit-text"><strong>Cash Out After 1 Year</strong> — Convert to AGT, BTCYT, BITCOIN or BITCOINAYT DOLLAR.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">05</div>
+      <div class="benefit-text"><strong>Life Insurance Savings</strong> — AGT restores your body as at the day of creation. Reduced or cancelled monthly life insurance contributions.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">06</div>
+      <div class="benefit-text"><strong>Medical Bill Savings</strong> — Live 8 centuries without death. Reduced doctors bills, hospital fees, and health insurance costs.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">07</div>
+      <div class="benefit-text"><strong>Wealth Accumulation</strong> — Investment portfolio in AGT, BTCYT, BTC, BTCYT DOLLAR. Wealth is a function of time — you now have 800+ years.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">08</div>
+      <div class="benefit-text"><strong>Bank Collateral</strong> — Use your AGT Account to borrow large amounts, repayable over <strong>200 to 800 years</strong>.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">09</div>
+      <div class="benefit-text"><strong>Global Development</strong> — Contribute to peace, security, and prosperity for the whole universe via Tomorrow's World Order.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">10</div>
+      <div class="benefit-text"><strong>Eradicate Poverty & Disease</strong> — Help cure cancer, end hunger, and create a paradise on Earth for all people.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">11</div>
+      <div class="benefit-text"><strong>Closer to God</strong> — Know the real God without fear of death. Help fulfill the Bible and make Earth paradise as GOD YAHWEH intended.</div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit-num">12</div>
+      <div class="benefit-text"><strong>Best-of-Best</strong> — Become the first to live 800+ years, witness the power of CREATION and the MIGHTY GOD YAHWEH. 🙏</div>
+    </div>
+  </div>
+
+  <!-- CAREER PATHS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🏛️</span> CAREER PATHS</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Work for Tomorrow's World Order</div>
+    <div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div style="font-weight:700;color:var(--gold);font-size:1rem;">💼 AGT Fee Collector</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Collect AGT fees and manage regional debt collection worldwide. Commission-based earnings in AGT.</div>
+      <button class="btn btn-outline" style="margin-top:10px;width:100%;" onclick="showToast('Application submitted for AGT Collector role')">APPLY NOW</button>
+    </div>
+    <div style="padding:14px 0;">
+      <div style="font-weight:700;color:var(--teal);font-size:1rem;">🌐 Global President</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">High-level governance within Tomorrow's World Order. Help shape global policy and AGT ecosystem growth.</div>
+      <button class="btn btn-teal" style="margin-top:10px;width:100%;" onclick="showToast('Presidential application submitted')">APPLY NOW</button>
+    </div>
+  </div>
+
+  <!-- ECOSYSTEM LINKS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔗</span> AGT ECOSYSTEM</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+      <a href="https://agtwallet-bestest.vercel.app/" target="_blank" style="color:var(--teal);text-decoration:none;font-size:0.9rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">🔐 AGT Wallet Security Tester →</a>
+      <a href="https://agtbank.vercel.app/" target="_blank" style="color:var(--teal);text-decoration:none;font-size:0.9rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">🏦 AGT Bank →</a>
+      <a href="https://agt-coin-dispenser.vercel.app/" target="_blank" style="color:var(--teal);text-decoration:none;font-size:0.9rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">🪙 AGT Coin Dispenser →</a>
+      <a href="https://agt8000-sales-landing.vercel.app/" target="_blank" style="color:var(--teal);text-decoration:none;font-size:0.9rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">⚡ AGT 8000 — Sales Page →</a>
+      <a href="https://agtexchange.vercel.app/" target="_blank" style="color:var(--teal);text-decoration:none;font-size:0.9rem;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">💱 AGT Exchange →</a>
+      <a href="https://day-of-death-calculator-system.vercel.app/" target="_blank" style="color:var(--gold);text-decoration:none;font-size:0.9rem;padding:8px 0;">📅 Day-of-Death Calculator →</a>
+    </div>
+  </div>
+
+</div><!-- end main-grid -->
+
+<footer>
+  <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--gold);margin-bottom:8px;">TOMORROW'S WORLD ORDER</div>
+  <div>Advanced Genetic Synthesis Technology — The Cure for Death</div>
+  <div style="margin-top:8px;">
+    <a href="https://curefordeath.world">curefordeath.world</a> &nbsp;|&nbsp;
+    <a href="https://agt8000.life">agt8000.life</a> &nbsp;|&nbsp;
+    <a href="https://godoftheuniverse.world">godoftheuniverse.world</a>
+  </div>
+  <div style="margin-top:12px;font-size:0.75rem;color:rgba(122,138,176,0.5);">
+    © Tomorrow's World Order. AGT, BTCYT, BITCOINAYT are proprietary tokens of the AGT Ecosystem.
+  </div>
+</footer>
+
+</div><!-- end #app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ===== STATE =====
+let appState = {
+  name: '',
+  phone: '',
+  region: 'AGT',
+  daysActive: 0,
+  totalAgt: 0,
+  totalBtcyt: 0,
+  totalBtc: 0,
+  savingsAgt: 0,
+  savingsBtcyt: 0,
+  savingsBtc: 0,
+  initDate: null,
+  walletAddr: '',
+  checkedIn: false,
+  subscriptionPlan: 'plan-a',
+  spinCooldown: false,
+  miscAgt: 0,
+  miscBtcyt: 0,
+  miscBtc: 0,
+  miscLog: [],
+  transferMode: 'instant',
+};
+
+const REGIONS = {
+  'AGT': 'AGT', 'AGI': 'AGI', 'AGETERE': 'AGETERE', 'AGERETIKA': 'AGERETIKA',
+  'Agititititititititi': 'Agititititititititi', 'aguertije': 'aguertije',
+  'aoutertee': 'aoutertee', 'Agitu': 'Agitu', 'Agituru': 'Agituru',
+  'Agittu': 'Agittu', 'Aoutettter': 'Aoutettter', 'Aggituse': 'Aggituse',
+  'Agiude': 'Agiude', 'Aoute': 'Aoute', 'Aute': 'Aute', 'Autege': 'Autege',
+  'Autt': 'Autt', 'Auerete': 'Auerete', 'Aeregete': 'Aeregete',
+  'Aeregetu': 'Aeregetu', 'Aergete': 'Aergete', 'Agutete': 'Agutete',
+  'Aerouteae': 'Aerouteae', 'Aerooue': 'Aerooue',
+};
+
+function updateRegionName() {
+  const v = document.getElementById('regionSelect').value;
+  document.getElementById('init-app-name').textContent = v;
+}
+
+function initApp() {
+  const name = document.getElementById('userName').value.trim();
+  const phone = document.getElementById('userPhone').value.trim();
+  const region = document.getElementById('regionSelect').value;
+  if (!name || !phone) { alert('Please enter your name and phone number.'); return; }
+  appState.name = name;
+  appState.phone = phone;
+  appState.region = region;
+  appState.initDate = new Date();
+  appState.daysActive = 1;
+  appState.totalAgt = 0.000000008;
+  appState.totalBtcyt = 0.000000008;
+  appState.totalBtc = 0.000000008;
+  appState.walletAddr = generateJ6();
+
+  // Update UI with region name
+  document.getElementById('nav-logo').textContent = region;
+  document.getElementById('nav-appname').textContent = region;
+  document.getElementById('hero-appname').textContent = region + ' LIFE ACCOUNT';
+
+  document.getElementById('wallet-addr').textContent = appState.walletAddr;
+  document.getElementById('total-agt').textContent = '0.000000008 AGT';
+  updateDashboard();
+
+  // Hide init, show app
+  document.getElementById('init-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Animate life bar
+  setTimeout(() => {
+    document.getElementById('life-bar').style.width = '0.000000001%';
+  }, 500);
+
+  startCountdown();
+  startAirdropTimer();
+  showToast(`Welcome, ${name}! Your Life Account is active. 🎉`);
+}
+
+function generateJ6() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let addr = 'J6';
+  for (let i = 0; i < 50; i++) {
+    addr += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return addr;
+}
+
+function updateDashboard() {
+  document.getElementById('days-active').textContent = appState.daysActive;
+  document.getElementById('total-hours').textContent = (appState.daysActive * 24).toLocaleString();
+  const pct = (appState.daysActive / (1000000000 * 365.25));
+  document.getElementById('life-percent').textContent = pct.toExponential(4) + '%';
+}
+
+function selectRegion(name, btn) {
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  appState.region = name;
+  if (document.getElementById('app').style.display !== 'none') {
+    document.getElementById('nav-logo').textContent = name;
+    document.getElementById('nav-appname').textContent = name;
+    document.getElementById('hero-appname').textContent = name + ' LIFE ACCOUNT';
+    showToast('Region updated to ' + name);
+  }
+}
+
+// ===== COUNTDOWN (next daily accrual) =====
+function startCountdown() {
+  function tick() {
+    const now = new Date();
+    const init = appState.initDate;
+    const msSinceInit = now - init;
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const msRemaining = msPerDay - (msSinceInit % msPerDay);
+    const h = Math.floor(msRemaining / 3600000);
+    const m = Math.floor((msRemaining % 3600000) / 60000);
+    const s = Math.floor((msRemaining % 60000) / 1000);
+    const ms = Math.floor((msRemaining % 1000) / 10);
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+    document.getElementById('cd-ms').textContent = String(ms).padStart(2,'0');
+    // Detect day rollover
+    const days = Math.floor(msSinceInit / msPerDay) + 1;
+    if (days !== appState.daysActive) {
+      appState.daysActive = days;
+      appState.totalAgt += 0.000000008;
+      appState.totalBtcyt += 0.000000008;
+      appState.totalBtc += 0.000000008;
+      document.getElementById('total-agt').textContent = appState.totalAgt.toFixed(15).replace(/\.?0+$/,'') + ' AGT';
+      updateDashboard();
+      showToast('Daily accrual! +0.000000008 AGT, BTCYT & BTC earned 🎉');
+    }
+  }
+  setInterval(tick, 50);
+}
+
+// ===== AIRDROP TIMER =====
+function startAirdropTimer() {
+  const target = new Date(appState.initDate.getTime() + 90 * 24 * 60 * 60 * 1000);
+  function tick() {
+    const diff = target - new Date();
+    if (diff <= 0) { document.getElementById('airdrop-timer').textContent = 'CLAIM NOW!'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('airdrop-timer').textContent = `${d}d ${h}h ${m}m`;
+  }
+  tick();
+  setInterval(tick, 60000);
+}
+
+// ===== WALLET =====
+function copyAddress() {
+  navigator.clipboard.writeText(appState.walletAddr).catch(()=>{});
+  showToast('Wallet address copied! 📋');
+}
+function claimFaucet() {
+  appState.totalBtcyt += 0.000000008;
+  appState.totalBtc += 0.000000008;
+  addToMisc('BTCYT', 0.000000008, '💧 Faucet Claim');
+  addToMisc('BTC', 0.000000008, '💧 Faucet Claim');
+  showToast('Faucet claimed! +0.000000008 BTCYT & BTC → added to Misc 💧');
+}
+function viewWallet() {
+  window.open('https://agtwallet-bestest.vercel.app/', '_blank');
+}
+
+// ===== TAX REFUND =====
+function claimTaxRefund() {
+  const amt = parseFloat(document.getElementById('tax-amount').value);
+  const token = document.getElementById('tax-token').value;
+  if (!amt || amt <= 0) { showToast('Please enter a valid tax amount'); return; }
+  if (token === 'AGT') {
+    appState.savingsAgt += amt;
+    document.getElementById('sav-agt').textContent = appState.savingsAgt.toFixed(2);
+  } else if (token === 'BTCYT') {
+    appState.savingsBtcyt += amt;
+    document.getElementById('sav-btcyt').textContent = appState.savingsBtcyt.toFixed(2);
+  } else {
+    appState.savingsBtc += amt;
+    document.getElementById('sav-btc').textContent = appState.savingsBtc.toFixed(2);
+  }
+  showToast(`Tax refund of $${amt.toFixed(2)} credited as ${token}! 🏦`);
+  document.getElementById('tax-amount').value = '';
+}
+
+// ===== SUBSCRIPTION =====
+function selectSub(el, plan) {
+  document.querySelectorAll('.sub-opt').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  appState.subscriptionPlan = plan;
+  const display = plan === 'plan-a' ? 'US$8.50 / month × 24 months' : 'US$17.00 / month × 12 months';
+  document.getElementById('selected-plan-display').textContent = display;
+}
+function subscribe() {
+  showToast('Subscription activated! Your Life Account is now earning. ✅');
+}
+
+// ===== SPIN WHEEL =====
+const spinPrizes = [
+  { label: '+50 AGT BONUS', color: '#f0c040', token:'AGT', amount:50 },
+  { label: '+0.001 BTCYT', color: '#00e5cc', token:'BTCYT', amount:0.001 },
+  { label: '+0.001 BTC', color: '#ff9900', token:'BTC', amount:0.001 },
+  { label: 'TRY AGAIN', color: '#7a8ab0', token:null, amount:0 },
+  { label: '+100 AGT BONUS', color: '#f0c040', token:'AGT', amount:100 },
+  { label: '+1 BTCYT BONUS', color: '#00e5cc', token:'BTCYT', amount:1 },
+  { label: '+AIRDROP TICKET (50 AGT)', color: '#ff3366', token:'AGT', amount:50 },
+  { label: '+500 AGT!!!', color: '#ffd700', token:'AGT', amount:500 },
+];
+let spinDeg = 0;
+function spinWheel() {
+  if (appState.spinCooldown) { showToast('Please wait before spinning again!'); return; }
+  appState.spinCooldown = true;
+  const extra = 1440 + Math.floor(Math.random() * 360);
+  spinDeg += extra;
+  const wheel = document.getElementById('spin-wheel');
+  wheel.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+  wheel.style.transform = `rotate(${spinDeg}deg)`;
+  setTimeout(() => {
+    const slot = Math.floor(((spinDeg % 360) / 360) * 8) % 8;
+    const prize = spinPrizes[slot];
+    document.getElementById('spin-result').textContent = '🎉 ' + prize.label + '!';
+    document.getElementById('spin-result').style.color = prize.color;
+    if (prize.token && prize.amount > 0) {
+      addToMisc(prize.token, prize.amount, '🎰 Spin to Win: ' + prize.label);
+      showToast('Spin result: ' + prize.label + ' → added to Misc Winnings! 🎰');
+    } else {
+      showToast('Spin result: Try Again — better luck next time! 🎰');
+    }
+    appState.spinCooldown = false;
+  }, 3100);
+}
+
+// ===== WEBSITE CHECK-IN =====
+function checkSite(el) {
+  setTimeout(() => {
+    el.classList.add('checked');
+    if (!appState.checkedIn) {
+      appState.checkedIn = true;
+      appState.totalAgt += 0.000000008;
+      document.getElementById('total-agt').textContent = appState.totalAgt.toFixed(15).replace(/\.?0+$/,'') + ' AGT';
+      document.getElementById('checkin-status').textContent = 'Daily check-in complete ✅ — rewards unlocked!';
+      document.getElementById('checkin-status').style.color = 'var(--green)';
+      addToMisc('AGT', 0.000000008, '🌐 Daily Website Check-in');
+      showToast('Check-in complete! Daily rewards unlocked → added to Misc 🌐');
+    }
+  }, 200);
+}
+
+// ===== MISC WINNINGS =====
+function addToMisc(token, amount, source) {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  appState.miscLog.unshift({ token, amount, source, time: timeStr });
+  if (token === 'AGT') appState.miscAgt += amount;
+  else if (token === 'BTCYT') appState.miscBtcyt += amount;
+  else if (token === 'BTC') appState.miscBtc += amount;
+  updateMiscDisplay();
+}
+
+function updateMiscDisplay() {
+  // Update totals with pop animation
+  const agtEl = document.getElementById('misc-agt-total');
+  const btcytEl = document.getElementById('misc-btcyt-total');
+  const btcEl = document.getElementById('misc-btc-total');
+  if (agtEl) {
+    agtEl.textContent = formatMiscAmount(appState.miscAgt);
+    agtEl.classList.remove('pop'); void agtEl.offsetWidth; agtEl.classList.add('pop');
+  }
+  if (btcytEl) {
+    btcytEl.textContent = formatMiscAmount(appState.miscBtcyt);
+    btcytEl.classList.remove('pop'); void btcytEl.offsetWidth; btcytEl.classList.add('pop');
+  }
+  if (btcEl) {
+    btcEl.textContent = formatMiscAmount(appState.miscBtc);
+    btcEl.classList.remove('pop'); void btcEl.offsetWidth; btcEl.classList.add('pop');
+  }
+  // Update log
+  const log = document.getElementById('misc-log');
+  if (!log) return;
+  if (appState.miscLog.length === 0) {
+    log.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.82rem;padding:20px 0;font-family:\'Share Tech Mono\',monospace;">No winnings yet — spin the wheel, claim faucet or check in!</div>';
+    return;
+  }
+  log.innerHTML = appState.miscLog.map(entry => `
+    <div class="misc-log-item">
+      <span class="misc-log-source">${entry.source}</span>
+      <span class="misc-log-amount">+${formatMiscAmount(entry.amount)} ${entry.token}</span>
+      <span class="misc-log-time">${entry.time}</span>
+    </div>
+  `).join('');
+}
+
+function formatMiscAmount(n) {
+  if (n === 0) return '0';
+  if (n >= 1) return n.toLocaleString(undefined, {maximumFractionDigits:4});
+  return n.toFixed(12).replace(/\.?0+$/, '');
+}
+
+function addMiscWinning() {
+  const desc = document.getElementById('misc-desc').value.trim();
+  const amt = parseFloat(document.getElementById('misc-amount').value);
+  const token = document.getElementById('misc-token').value;
+  if (!desc) { showToast('Please enter a description'); return; }
+  if (!amt || amt <= 0) { showToast('Please enter a valid amount'); return; }
+  addToMisc(token, amt, '✏️ ' + desc);
+  document.getElementById('misc-desc').value = '';
+  document.getElementById('misc-amount').value = '';
+  showToast(`Added ${formatMiscAmount(amt)} ${token} to Misc Winnings! ✅`);
+}
+
+function setTransferMode(mode) {
+  appState.transferMode = mode;
+  document.getElementById('mode-instant').classList.toggle('active', mode === 'instant');
+  document.getElementById('mode-monthly').classList.toggle('active', mode === 'monthly');
+  const monthlyInfo = document.getElementById('monthly-info');
+  if (mode === 'monthly') {
+    monthlyInfo.style.display = 'block';
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    document.getElementById('next-transfer-date').textContent = next.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  } else {
+    monthlyInfo.style.display = 'none';
+  }
+}
+
+function transferMiscToSavings() {
+  const token = document.getElementById('misc-transfer-token').value;
+  let amount = 0;
+  if (token === 'AGT') amount = appState.miscAgt;
+  else if (token === 'BTCYT') amount = appState.miscBtcyt;
+  else if (token === 'BTC') amount = appState.miscBtc;
+
+  if (amount <= 0) {
+    showToast(`No ${token} in Misc Winnings to transfer`);
+    return;
+  }
+
+  const mode = appState.transferMode;
+  if (mode === 'monthly') {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const dateStr = next.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+    const confirmEl = document.getElementById('transfer-confirm');
+    document.getElementById('transfer-confirm-text').textContent =
+      `Monthly auto-transfer scheduled: ${formatMiscAmount(amount)} ${token} → Savings on ${dateStr}`;
+    confirmEl.style.display = 'block';
+    showToast(`Monthly transfer of ${formatMiscAmount(amount)} ${token} scheduled for ${dateStr} 📅`);
+    return;
+  }
+
+  // Instant transfer
+  if (token === 'AGT') {
+    appState.savingsAgt += amount;
+    document.getElementById('sav-agt').textContent = appState.savingsAgt.toFixed(4);
+    appState.miscAgt = 0;
+  } else if (token === 'BTCYT') {
+    appState.savingsBtcyt += amount;
+    document.getElementById('sav-btcyt').textContent = appState.savingsBtcyt.toFixed(6);
+    appState.miscBtcyt = 0;
+  } else {
+    appState.savingsBtc += amount;
+    document.getElementById('sav-btc').textContent = appState.savingsBtc.toFixed(6);
+    appState.miscBtc = 0;
+  }
+
+  // Log the transfer
+  const transferEntry = { token, amount, source: `📥 Transferred to Savings (Tax Paid AGT)`, time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) };
+  appState.miscLog.unshift(transferEntry);
+  updateMiscDisplay();
+
+  const confirmEl = document.getElementById('transfer-confirm');
+  document.getElementById('transfer-confirm-text').textContent =
+    `${formatMiscAmount(amount)} ${token} instantly transferred to your AGT Savings Account as Tax Paid! ✅`;
+  confirmEl.style.display = 'block';
+  setTimeout(() => { confirmEl.style.display = 'none'; }, 5000);
+  showToast(`⚡ ${formatMiscAmount(amount)} ${token} added to Savings as Tax Paid in AGT! 🏦`);
+}
+
+function clearMiscLog() {
+  appState.miscLog = [];
+  updateMiscDisplay();
+  showToast('Winnings log cleared');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ===== SCROLL =====
+function scrollTo(sel) {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== NAV ACTIVE =====
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ===== BTC PRICE (estimated) =====
+document.getElementById('btc-usd').textContent = '≈ $0.00084 / day';
+</script>
+</body>
+</html>
